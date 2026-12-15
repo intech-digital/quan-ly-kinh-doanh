@@ -1,0 +1,32 @@
+name: Công việc phát triển / phân tích
+description: Ghi nhận lỗi, nghiên cứu, bảo mật hoặc phát triển hệ thống legacy.
+body:
+  - type: textarea
+    id: objective
+    attributes:
+      label: Mục tiêu và phạm vi
+      description: Dùng dữ liệu giả; không dán secret, ảnh màn hình chứa dữ liệu thật hoặc log Production.
+    validations:
+      required: true
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Ưu tiên
+      options: [P0, P1, P2]
+    validations:
+      required: true
+  - type: textarea
+    id: checklist
+    attributes:
+      label: Checklist và tiêu chí hoàn thành
+      value: |
+        - [ ] Phân tích source / yêu cầu liên quan.
+        - [ ] Thực hiện trong phạm vi được giao.
+        - [ ] Kiểm chứng bằng dữ liệu giả và cập nhật tài liệu.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Kết quả kiểm chứng và rủi ro
+      description: Phân biệt PASS, FAIL, NOT RUN và BLOCKED. Nêu rõ phụ thuộc quyền truy cập.
