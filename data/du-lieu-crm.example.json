@@ -1,0 +1,43 @@
+{
+  "customers/demo-isv": {
+    "name": "Khách hàng giả lập Alpha",
+    "unit": "ISV",
+    "sale": "Nhân sự Demo",
+    "region": "Hà Nội",
+    "industry": "Khác",
+    "contact": "Liên hệ Demo",
+    "email": "contact@example.invalid"
+  },
+  "customers/demo-insti": {
+    "name": "Khách hàng giả lập Beta",
+    "unit": "INSTI",
+    "sale": "Nhân sự Demo",
+    "region": "TP Hồ Chí Minh"
+  },
+  "deals/demo-isv": {
+    "name": "Cơ hội giả lập bảo trì",
+    "unit": "ISV",
+    "cid": "demo-isv",
+    "team": "IFS",
+    "sale": "Nhân sự Demo",
+    "stage": "moi",
+    "value": 1000000,
+    "stageAt": "2026-12-15",
+    "nextDate": "2026-12-16",
+    "next": "Trao đổi yêu cầu giả lập",
+    "createdAt": "2026-12-15T00:00:00.000Z",
+    "updatedAt": "2026-12-15T00:00:00.000Z",
+    "log": [{ "at": "2026-12-15", "type": "Ghi chú", "txt": "Dữ liệu hoàn toàn giả để kiểm thử", "by": "Nhân sự Demo" }]
+  },
+  "deals/demo-insti": {
+    "name": "Cơ hội giả lập đào tạo",
+    "unit": "INSTI",
+    "cid": "demo-insti",
+    "team": "INSTI",
+    "sale": "Nhân sự Demo",
+    "stage": "bao_gia",
+    "value": 2000000,
+    "createdAt": "2026-12-15T00:00:00.000Z"
+  },
+  "cfg/app": { "dueDays": 3, "staleDays": 30 }
+}

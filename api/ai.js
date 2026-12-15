@@ -6,8 +6,9 @@
 // Cuộc trò chuyện KHÔNG được lưu trên máy chủ; chỉ lưu tóm tắt khi chính nhân sự bấm gửi.
 'use strict';
 const L = require('./_lib');
+const R = require('../lib/runtime');
 
-const KEY = process.env.ANTHROPIC_API_KEY || '';
+const KEY = R.offline ? '' : (process.env.ANTHROPIC_API_KEY || '');
 const MODEL = process.env.AI_MODEL || 'claude-haiku-5-5';
 const DAILY = +process.env.AI_DAILY_LIMIT || 150;
 

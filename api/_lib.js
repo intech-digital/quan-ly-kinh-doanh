@@ -4,19 +4,27 @@
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
+const R = require('../lib/runtime');
 
-const KV_URL = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || '';
-const KV_TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || '';
-const SECRET = process.env.AUTH_SECRET || (KV_URL ? '' : 'dev-secret-chi-dung-khi-chay-thu');
+const KV_URL = R.offline ? '' : (process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || '');
+const KV_TOKEN = R.offline ? '' : (process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || '');
+const SECRET = process.env.AUTH_SECRET || (R.production || KV_URL ? '' : crypto.randomBytes(32).toString('hex'));
 const SESSION_HOURS = 12;
 
 /* ---------------- Lưu trữ ---------------- */
 // Khi chưa cấu hình Redis (chạy thử trên máy), dùng tệp .data/dev-db.json.
-const DEV_FILE = path.join(process.cwd(), '.data', 'dev-db.json');
+const DEV_FILE = R.databaseFile;
 let mem = null;
 function memLoad() {
   if (mem) return mem;
-  try { mem = JSON.parse(fs.readFileSync(DEV_FILE, 'utf8')); } catch (e) { mem = { s: {}, h: {}, z: {} }; }
+  try {
+    const parsed = JSON.parse(fs.readFileSync(DEV_FILE, 'utf8'));
+    if (!parsed || !['s', 'h', 'z'].every(k => parsed[k] && typeof parsed[k] === 'object' && !Array.isArray(parsed[k]))) throw new Error('Invalid local database');
+    mem = parsed;
+  } catch (e) {
+    if (e.code !== 'ENOENT') throw new Error('Không đọc được database Local; giữ nguyên file để kiểm tra.');
+    mem = { s: {}, h: {}, z: {} };
+  }
   return mem;
 }
 function memSave() { fs.mkdirSync(path.dirname(DEV_FILE), { recursive: true }); fs.writeFileSync(DEV_FILE, JSON.stringify(mem)); }
@@ -48,6 +56,7 @@ function memCmd(c) {
 const KV_PREFIX = process.env.KV_PREFIX != null ? process.env.KV_PREFIX : 'qlkd:';
 const pfx = c => { const [op, ...a] = c; if (!a.length) return c; return /^(MGET|DEL)$/i.test(op) ? [op, ...a.map(k => KV_PREFIX + k)] : [op, KV_PREFIX + a[0], ...a.slice(1)]; };
 async function redis(cmds) {
+  if (R.production && (!KV_URL || !KV_TOKEN)) throw new Error('Thiếu cấu hình Redis Production');
   cmds = cmds.map(pfx);
   if (!KV_URL) { const out = cmds.map(memCmd); if (cmds.some(c => !/^(GET|MGET|HGET|HMGET|HGETALL|HLEN|ZRANGE)$/i.test(c[0]))) memSave(); return out; }
   const r = await fetch(KV_URL.replace(/\/$/, '') + '/pipeline', {
@@ -146,7 +155,10 @@ function wrap(fn) {
   return async (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
     try { await fn(req, res); }
-    catch (e) { console.error(e); res.status(e.status || 500).json({ error: e.status ? e.message : 'Lỗi máy chủ: ' + e.message, code: e.code || 'server' }); }
+    catch (e) {
+      if (!e.status) console.error('API failure', { status: 500, code: 'server' });
+      res.status(e.status || 500).json({ error: e.status ? e.message : 'Lỗi máy chủ', code: e.code || 'server' });
+    }
   };
 }
 function fail(status, msg, code) { const e = new Error(msg); e.status = status; e.code = code || String(status); throw e; }

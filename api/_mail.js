@@ -2,6 +2,7 @@
 'use strict';
 const crypto = require('crypto');
 const L = require('./_lib');
+const R = require('../lib/runtime');
 
 const EMAIL_RE = /^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/;
 const KEY = () => crypto.createHash('sha256').update(String(process.env.AUTH_SECRET || '') + '|mail-cred').digest();
@@ -42,12 +43,13 @@ async function resolve(userKey) {
   return fromEnv();
 }
 function transport(s) {
+  if (R.offline) L.fail(503, 'SMTP bị chặn trong Local/Test', 'offline');
   let nodemailer; try { nodemailer = require('nodemailer'); } catch (e) { L.fail(500, 'Máy chủ thiếu thư viện gửi mail – hãy đưa ứng dụng lên Vercel lại.'); }
   const port = +s.port || 465;
   return nodemailer.createTransport({ host: s.host, port, secure: port === 465, auth: { user: s.email, pass: s.pass }, connectionTimeout: 15000 });
 }
 async function verify(cred) {
-  if (!process.env.VERCEL && !process.env.MAIL_VERIFY) return { ok: true, skipped: true }; // chạy thử trên máy: không kết nối thật
+  if (R.offline || (!process.env.VERCEL && !process.env.MAIL_VERIFY)) return { ok: true, skipped: true }; // không kết nối thật ở Local/Test
   const pass = decrypt(cred.enc);
   if (!pass) return { ok: false, error: 'không giải mã được mật khẩu' };
   try { await transport({ ...cred, pass }).verify(); return { ok: true }; }

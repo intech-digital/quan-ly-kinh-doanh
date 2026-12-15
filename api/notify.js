@@ -6,6 +6,7 @@
 const crypto = require('crypto');
 const L = require('./_lib');
 const M = require('./_mail');
+const R = require('../lib/runtime');
 const TP = require('../public/mailtpl.js');
 
 const OPEN = ['moi', 'khao_sat', 'bao_gia', 'cham_soc', 'thuong_thao', 'ket_thuc'];
@@ -89,6 +90,12 @@ function buildMessages(all, opt) {
 }
 
 async function send(msgs, sender) {
+  if (R.offline) {
+    const fs = require('fs'), path = require('path');
+    fs.mkdirSync(path.dirname(R.outboxFile), { recursive: true });
+    fs.writeFileSync(R.outboxFile, JSON.stringify(msgs, null, 2));
+    return { sent: 0, failed: [], dry: true, preview: msgs.map(m => ({ to: m.to, subject: m.subject })) };
+  }
   if (!msgs.length) return { sent: 0, failed: [], dry: !sender };
   if (!sender) { // chưa cài hộp thư gửi: không gửi, chỉ báo lại
     if (!process.env.VERCEL) { try { const fs = require('fs'), path = require('path'), f = path.join(process.cwd(), '.data', 'outbox.json'); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, JSON.stringify(msgs, null, 1)); } catch (e) { } }
