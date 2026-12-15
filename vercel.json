@@ -1,0 +1,16 @@
+{
+  "functions": {
+    "api/crm.js": {
+      "includeFiles": "data/**"
+    },
+    "api/notify.js": {
+      "includeFiles": "public/mailtpl.js"
+    }
+  },
+  "crons": [
+    {
+      "path": "/api/notify",
+      "schedule": "0 1 * * *"
+    }
+  ]
+}

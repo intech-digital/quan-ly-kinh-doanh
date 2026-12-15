@@ -1,0 +1,53 @@
+# Dependencies
+node_modules/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+.secret-*
+.tmp-secret*
+*.pem
+*.key
+*.pfx
+
+# Vercel local state
+.vercel
+.vercel/
+
+# Local databases and private CRM
+.data/
+/data/**
+!/data/*.example.json
+
+# Backups and exports
+backups/
+backup/
+*.bak
+*.dump
+*.zip
+*.7z
+*.tar
+*.gz
+*.xlsx
+*.xls
+*.csv
+*.sql
+
+# Deployment artifacts and logs
+deploy-log.txt
+dua-len-vercel.bat
+*.log
+
+# Build and test output
+dist/
+build/
+coverage/
+test-results/
+playwright-report/
+
+# Editor and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

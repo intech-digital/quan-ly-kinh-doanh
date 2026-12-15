@@ -1,0 +1,9 @@
+.data
+.secret-da-dat
+.tmp-secret.txt
+deploy-log.txt
+dua-len-vercel.bat
+dev-server.js
+.secret-ok
+.env*
+.vercel
