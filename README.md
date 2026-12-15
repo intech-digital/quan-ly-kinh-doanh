@@ -2,6 +2,8 @@
 
 Legacy Sales Management System cho INTECH Service và INSTI: khách hàng, cơ hội kinh doanh, chăm sóc, báo giá đính kèm, KPI, báo cáo và cảnh báo. Repository dùng để tiếp quản, bảo trì và phân tích hệ thống cũ; chưa chuyển sang Enterprise Platform.
 
+Repository hiện **Public** theo lựa chọn của chủ sở hữu sau bàn giao. Các file cấu hình riêng tư, database và dữ liệu thật vẫn phải nằm ngoài Git.
+
 ## Stack và kiến trúc hiện tại
 
 Frontend HTML/CSS/JavaScript thuần tại `public/index.html`; backend Node.js CommonJS tại `api/`; Production dùng Upstash Redis qua REST và Vercel Functions. Email dùng Nodemailer/SMTP; AI gọi Anthropic. Local dùng JSON và chặn Redis/SMTP/AI bên ngoài.
@@ -51,7 +53,7 @@ npm run audit
 
 Test dùng `node:test`, server cổng ngẫu nhiên, database trong thư mục tạm, tài khoản giả và chặn kết nối ra ngoài. Không dùng `.data/` của người vận hành. Có kiểm tra đăng nhập, phân quyền cơ bản, đọc/ghi/backup/import giả, file đính kèm, mất CRM, password/session, email dry-run và AI offline.
 
-CI chỉ kiểm tra cú pháp, test trên Ubuntu/Windows, quét lịch sử Git bằng Gitleaks và dependency audit; quyền `contents: read`, không có Production secret hoặc deploy. **Nodemailer 6.10.1 còn finding high; audit và job dependency-audit dự kiến FAIL cho đến khi nâng major có kiểm chứng. Không bỏ qua hoặc hạ ngưỡng audit để làm CI xanh.** Xem [Security Audit](docs/security/SECURITY-AUDIT.md) và báo cáo bàn giao về kết quả thực tế.
+CI chỉ kiểm tra cú pháp, test trên Ubuntu/Windows, quét lịch sử Git bằng Gitleaks và dependency audit; quyền `contents: read`, không có Production secret hoặc deploy. Nodemailer đã được nâng từ 6.10.1 lên **10.6.7**, pin phiên bản và cập nhật lockfile để sửa lỗi dependency-audit. Có test tương thích CommonJS, template/MIME tiếng Việt, cấu hình SMTP, xác thực và gửi/nhận lỗi qua SMTP giả hoàn toàn trong bộ nhớ. Không bỏ qua hoặc hạ ngưỡng audit. Xem [Security Audit](docs/security/SECURITY-AUDIT.md) và [ghi nhận sửa CI](docs/operations/CI-DEPENDENCY-FIX.md).
 
 ## Quy trình phát triển
 

@@ -18,11 +18,11 @@ Ngày 2026-12-15. Rà soát workspace, source, dependency và Git history đư�
 
 Bản source gốc đã lọc được lưu tại tag baseline; tag vẫn thể hiện hành vi legacy trước hardening, bao gồm fallback secret phát triển công khai. Đây không phải credential Production. Không dùng tag đó để deploy mới. Phiên bản chuẩn hóa bỏ fallback cố định. Original fingerprints lưu riêng ngoài repository để đối chiếu file riêng tư không đổi.
 
-## Finding còn tồn tại
+## Finding và trạng thái sau sửa CI
 
 | ID | Vị trí / bằng chứng từ source | Mức độ | Trạng thái và bước tiếp theo |
 |---|---|---|---|
-| SEC-01 | `package-lock.json`: Nodemailer 6.10.1; `npm audit` 1 dependency high, 22 advisory, 5 advisory high tại ngày kiểm tra | Cao | **FAIL** dependency audit. Fix được npm đề xuất 10.6.7, là major. Không dùng audit fix --force/major tự động; mở Issue riêng, đánh giá changelog và test SMTP giả trước kế hoạch rollout |
+| SEC-01 | Baseline dùng Nodemailer 6.10.1, audit ban đầu có 1 dependency high / 22 advisory | Cao, đã xử lý trong source | Chủ hệ thống yêu cầu sửa CI; đã nâng và pin 10.6.7, cập nhật lockfile. Audit Local: 0 vulnerabilities; bổ sung kiểm thử CommonJS/MIME/template/SMTP giả và giữ nguyên guard offline. Kết quả CI đối chiếu theo PR sửa #17. Không deploy hoặc xác thực SMTP Production; chi tiết [CI-DEPENDENCY-FIX](../operations/CI-DEPENDENCY-FIX.md) |
 | SEC-02 | `api/notify.js`: GET chấp nhận chuỗi user-agent scheduler mà không cần secret | Cao | Phân tích source: có thể giả mạo header để kích hoạt luồng cron khi lịch/credentials cho phép. Chưa khai thác hoặc gọi Production. Cần thay bằng xác thực secret có kiểm chứng trong công việc riêng và phối hợp lịch cron hiện hành |
 | SEC-03 | `api/backup.js`: chỉ HGETALL docs; restore bỏ cfg/staff | Cao | Đã xác minh trên dữ liệu giả: thiếu files/passwords/mailcred/care. Cần backup provider/khôi phục đầy đủ, RPO/RTO, diễn tập riêng |
 | SEC-04 | `_lib.js canSee`: mọi cfg được xem bởi tài khoản đăng nhập; file cũ thiếu unit cho phép rộng hơn | Trung bình/cao tùy dữ liệu | Chưa duyệt đầy đủ quyền liên công ty/BGD/bu. Đã smoke một số tình huống sale/viewer/file; cần ma trận quyền và review cfg/staff/email |
