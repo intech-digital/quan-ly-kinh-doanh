@@ -6,7 +6,7 @@
 
 ## Lệnh bắt buộc
 
-Node 24.22.1; `npm ci --ignore-scripts`, `npm run setup:local`, `npm run dev`. PowerShell có thể dùng `npm.cmd`. Trước khi báo hoàn thành: `npm run check`, `npm test`, `npm run security:check`, `npm run audit`; ghi chính xác PASS/FAIL/NOT RUN/BLOCKED. Audit có finding Nodemailer đã biết, không được giấu lỗi hoặc tự nâng major để né báo cáo. CI phải được kiểm tra trực tiếp trên GitHub trước khi nói thành công.
+Node 24.22.1; `npm ci --ignore-scripts`, `npm run setup:local`, `npm run dev`. PowerShell có thể dùng `npm.cmd`. Trước khi báo hoàn thành: `npm run check`, `npm test`, `npm run security:check`, `npm run audit`; ghi chính xác PASS/FAIL/NOT RUN/BLOCKED. Nodemailer hiện pin 10.6.7 sau yêu cầu sửa CI của chủ hệ thống. Không giấu finding audit; thay đổi major phải có đánh giá tương thích và test phù hợp, không dùng audit fix --force. CI phải được kiểm tra trực tiếp trên GitHub trước khi nói thành công.
 
 ## Quy tắc thay đổi
 

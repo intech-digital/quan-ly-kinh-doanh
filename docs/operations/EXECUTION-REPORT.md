@@ -2,6 +2,8 @@
 
 Ngày thực hiện: **2026-12-15**, múi giờ Asia/Saigon. Workspace: `C:\Intech_2026\Quan-ly-kinh-doanh`.
 
+> Báo cáo này giữ kết quả tại thời điểm bàn giao ban đầu. Sau đó chủ sở hữu chuyển repository sang Public và yêu cầu sửa CI: đã nâng Nodemailer lên 10.6.7; cập nhật hiện tại tại [CI-DEPENDENCY-FIX.md](CI-DEPENDENCY-FIX.md). Các trạng thái FAIL/Private bên dưới mô tả snapshot bàn giao, không phải trạng thái hiện tại.
+
 **Kết quả:** đã thiết lập và push baseline an toàn, chuẩn hóa Local, tài liệu, test, CI và backlog. Chưa đủ điều kiện nghiệm thu sạch bảo mật: dependency audit **FAIL** và branch protection **BLOCKED** theo gói GitHub. Không báo toàn bộ nhiệm vụ PASS.
 
 ## 1. Hiện trạng ban đầu và môi trường

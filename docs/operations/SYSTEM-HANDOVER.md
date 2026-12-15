@@ -10,7 +10,7 @@ Ngày lập 2026-12-15. PASS = có bằng chứng; FAIL = đã chạy và phát 
 - [x] Tách môi trường Local offline, dữ liệu mẫu giả, database test tạm.
 - [x] Tạo README, AGENTS, As-Is, danh mục chức năng/API/dữ liệu và audit.
 - [x] Smoke test đã chạy bằng Node test runner, kết nối ra ngoài bị chặn.
-- [ ] Dependency audit sạch: **FAIL**, Nodemailer legacy cần nâng major có đánh giá.
+- [x] Dependency audit Local sạch sau sửa CI: Nodemailer pin 10.6.7, 0 vulnerabilities; kiểm thử tương thích SMTP bằng stream giả trong bộ nhớ. Kết quả CI theo PR sửa #17; không deploy Production.
 - [ ] Đầy đủ kiểm thử UI, quyền mọi vai trò, concurrency: **NOT RUN**.
 
 Kết quả GitHub, commit/tag, CI, branch protection và danh sách Issue/Milestone được ghi trong [báo cáo thực thi](EXECUTION-REPORT.md); không tự đánh dấu tại checklist nếu chưa có bằng chứng.
