@@ -1,94 +1,70 @@
-# Quản lý Kinh doanh – INTECH Service & INSTI
+# Quản lý Kinh doanh — INTECH
 
-Ứng dụng web quản lý khách hàng, cơ hội kinh doanh, chăm sóc khách hàng đến khi Trúng/Mất, dashboard tình trạng sale và cảnh báo quá hạn/đến hạn.
-Kiến trúc giống phần mềm Quản lý Mua hàng: một trang web (`public/index.html`) và máy chủ riêng trên Vercel (`api/`), đăng nhập bằng tài khoản nhân viên, phân quyền theo vai trò và công ty.
+Legacy Sales Management System cho INTECH Service và INSTI: khách hàng, cơ hội kinh doanh, chăm sóc, báo giá đính kèm, KPI, báo cáo và cảnh báo. Repository dùng để tiếp quản, bảo trì và phân tích hệ thống cũ; chưa chuyển sang Enterprise Platform.
 
-## Cấu trúc
+## Stack và kiến trúc hiện tại
 
+Frontend HTML/CSS/JavaScript thuần tại `public/index.html`; backend Node.js CommonJS tại `api/`; Production dùng Upstash Redis qua REST và Vercel Functions. Email dùng Nodemailer/SMTP; AI gọi Anthropic. Local dùng JSON và chặn Redis/SMTP/AI bên ngoài.
+
+Trình duyệt gọi `/api/*`, giữ session ký HMAC trong localStorage, đồng bộ tài liệu theo `rev/epoch` bằng polling. Backend áp dụng vai trò và công ty. Đây là phân tích từ source, không phải xác nhận toàn bộ phân quyền Production.
+
+```text
+api/                         API và thư viện legacy
+public/                      Giao diện hiện tại và template email
+lib/runtime.js               Chế độ Local/Test và đường dẫn sandbox
+data/du-lieu-crm.example.json Dữ liệu hoàn toàn giả
+scripts/                     Khởi tạo Local, syntax và repository guard
+tests/                       Smoke test HTTP trong thư mục tạm
+docs/                        Kiến trúc, nghiệp vụ, API, dữ liệu, bảo mật, vận hành
+.github/                     CI, Issue và Pull Request template
+.env.example                 Danh mục biến môi trường, không có secret thật
+dev-server.js                HTTP adapter chỉ lắng nghe 127.0.0.1
+vercel.json                  Cấu hình gốc, không thay đổi trong tiếp quản
 ```
-public/index.html      Giao diện (menu trái, đăng nhập, các màn hình)
-api/_lib.js            Lưu trữ (Upstash Redis), mật khẩu, phiên đăng nhập, phân quyền
-api/login.js           Đăng nhập
-api/setup.js           Tạo tài khoản Giám đốc đầu tiên
-api/password.js        Đổi / đặt lại mật khẩu
-api/data.js            Đọc, ghi dữ liệu (lọc theo công ty, kiểm tra quyền)
-api/rev.js             Kiểm tra dữ liệu mới (trình duyệt hỏi 5 giây một lần)
-api/backup.js          Sao lưu / nhập dữ liệu
-api/crm.js             Trả dữ liệu CRM Odoo ban đầu (data/du-lieu-crm.json)
-dev-server.js          Chạy thử trên máy, không cần Redis
+
+## Cài đặt và chạy Local
+
+Yêu cầu Node.js **24.22.1** (dòng 24 LTS), npm và Git. Phiên bản đã kiểm chứng tại máy tiếp quản: npm 11.19.1, Git 2.55.0. Node được thống nhất trong `.nvmrc`, `engines` và CI; [lịch hỗ trợ chính thức](https://github.com/nodejs/Release/blob/main/schedule.json).
+
+```sh
+git clone https://github.com/intech-digital/quan-ly-kinh-doanh.git
+cd quan-ly-kinh-doanh
+npm ci --ignore-scripts
+npm run setup:local
+npm run dev
 ```
 
-Không cần cài thư viện nào (chỉ Node 18+).
+Trên PowerShell nếu execution policy chặn `npm.ps1`, dùng `npm.cmd` cho các lệnh npm; không cần thay đổi policy. Mở **http://127.0.0.1:3000**. Script khởi tạo tạo `.env.development.local` bằng secret ngẫu nhiên và không ghi đè file đã có. Đọc `SETUP_CODE` trong editor, nhập vào màn hình Khởi tạo hệ thống cùng tên/tài khoản/mật khẩu **giả**. Sau đó đăng nhập và vào **Cài đặt → Sao lưu & nhập dữ liệu → Nạp dữ liệu CRM**.
 
-## Triển khai lên Vercel
+Local luôn trả fixture gồm 2 khách hàng, 2 cơ hội và cấu hình cảnh báo; chữ mô tả số lượng CRM cũ trên UI chưa đổi. Database sandbox là `.data/sandbox/dev-db.json`, email xem trước là `.data/sandbox/outbox.json`. File `.data/dev-db.json` và CRM thật cũ được giữ nguyên. Không sao chép CRM thật để chạy thử.
 
-1. Đưa thư mục này lên một repo GitHub (riêng tư).
-2. Vào vercel.com → **Add New → Project** → chọn repo → Framework Preset: **Other** → Deploy.
-3. Trong project trên Vercel: **Storage → Create / Connect → Upstash (Redis)** → nối vào project.
-   Vercel tự thêm biến `KV_REST_API_URL` và `KV_REST_API_TOKEN`.
-4. **Settings → Environment Variables**, thêm:
-   - `AUTH_SECRET`: một chuỗi ngẫu nhiên dài (ví dụ chạy `openssl rand -hex 32`). Bắt buộc.
-   - `SETUP_CODE`: (tuỳ chọn) mã phải nhập khi tạo tài khoản Giám đốc đầu tiên, để người lạ không chiếm quyền trước.
-5. **Deployments → Redeploy** để nhận biến mới.
-6. Mở link của ứng dụng:
-   - Màn hình **Khởi tạo hệ thống** hiện ra: tạo tài khoản Giám đốc.
-   - Vào **Cài đặt → Sao lưu & nhập dữ liệu → Nạp dữ liệu CRM** (79 khách hàng, 101 cơ hội lấy từ CRM ngày 01/12/2026).
-   - Vào **Cài đặt → Tài khoản nhân viên** để tạo tài khoản cho từng sale.
+`dev-server.js` chỉ đọc `.env.development.local`, **không đọc `.env.local`**. Nó ép `APP_MODE=local/test`, bỏ qua Redis/AI credentials, chặn SMTP cả khi `MAIL_VERIFY` được kế thừa và từ chối chạy trong Vercel/Production. Không đặt biến Vercel vào cấu hình Local. Danh mục biến và mặc định: [.env.example](.env.example); chi tiết: [Local Development](docs/operations/LOCAL-DEVELOPMENT.md).
 
-Có thể gắn tên miền riêng trong **Settings → Domains** (ví dụ `kinhdoanh.intechgroup.vn`).
+## Kiểm thử và CI
 
-## Chạy thử trên máy
-
+```sh
+npm run check
+npm test
+npm run security:check
+npm run audit
 ```
-node dev-server.js
-```
-Mở http://localhost:3000. Dữ liệu lưu ở `.data/dev-db.json`.
 
-## Vai trò
+Test dùng `node:test`, server cổng ngẫu nhiên, database trong thư mục tạm, tài khoản giả và chặn kết nối ra ngoài. Không dùng `.data/` của người vận hành. Có kiểm tra đăng nhập, phân quyền cơ bản, đọc/ghi/backup/import giả, file đính kèm, mất CRM, password/session, email dry-run và AI offline.
 
-| Vai trò | Quyền |
-|---|---|
-| Giám đốc | Toàn quyền, quản lý mọi tài khoản, xoá dữ liệu cũ khi khôi phục |
-| Admin | Như Giám đốc nhưng không sửa được tài khoản Giám đốc |
-| Trưởng phòng KD | Sửa mọi khách hàng, cơ hội trong công ty mình |
-| Nhân viên KD | Tạo cơ hội, khách hàng; chỉ sửa cơ hội mình phụ trách; không xoá |
-| Chỉ xem | Chỉ xem |
+CI chỉ kiểm tra cú pháp, test trên Ubuntu/Windows, quét lịch sử Git bằng Gitleaks và dependency audit; quyền `contents: read`, không có Production secret hoặc deploy. **Nodemailer 6.10.1 còn finding high; audit và job dependency-audit dự kiến FAIL cho đến khi nâng major có kiểm chứng. Không bỏ qua hoặc hạ ngưỡng audit để làm CI xanh.** Xem [Security Audit](docs/security/SECURITY-AUDIT.md) và báo cáo bàn giao về kết quả thực tế.
 
-Công ty: **ISV** chỉ thấy dữ liệu ISV, **INSTI** chỉ thấy INSTI, **BGĐ** thấy tất cả. Giám đốc và Admin luôn thấy tất cả.
-Việc lọc và kiểm tra quyền làm ở máy chủ, nên một tài khoản ISV không đọc được dữ liệu INSTI kể cả khi dùng công cụ trình duyệt.
+## Quy trình phát triển
 
-## Mật khẩu & phiên
+GitHub Flow: `main` ổn định; làm việc ở `feature/*`, `fix/*`, `chore/*`, `docs/*`, `refactor/*`, tạo Pull Request, kiểm tra CI và merge sau khi đánh giá. Dùng Conventional Commits: `feat:`, `fix:`, `chore:`, `docs:`, `test:`, `refactor:`, `ci:`, `perf:`. Template yêu cầu phạm vi, ảnh UI với dữ liệu giả, kiểm chứng, bảo mật và migration/rollback. Không force push. Không yêu cầu số người duyệt khiến developer duy nhất bị khóa; trạng thái bảo vệ nhánh xem báo cáo bàn giao.
 
-- Mật khẩu lưu dạng băm scrypt, không bao giờ gửi về trình duyệt.
-- Phiên đăng nhập 12 giờ, ký bằng `AUTH_SECRET`. Đặt lại mật khẩu sẽ đăng xuất các phiên cũ của người đó.
-- Quên mật khẩu: Giám đốc hoặc Admin bấm **Đặt mật khẩu** ở Tài khoản nhân viên; người dùng phải đổi ở lần đăng nhập kế tiếp.
+## Bảo mật và giới hạn vận hành
 
-## Cảnh báo
+Không commit `.env*` trừ example, `.secret-*`, `.vercel/`, `.data/`, CRM thật, backup, log triển khai hoặc script triển khai cũ. `.gitignore` không loại được file đã tracked; chạy repository guard và Gitleaks trước push, đồng thời đọc diff kiểm tra dữ liệu thật. Quét sạch không bảo đảm tuyệt đối an toàn.
 
-- **Quá hạn**: hạn việc tiếp theo đã qua, hoặc quá ngày chốt dự kiến.
-- **Đến hạn**: việc tiếp theo trong vòng N ngày (mặc định 3).
-- **Đứng lâu**: không chuyển giai đoạn quá N ngày (mặc định 30).
-- **Chưa có việc tiếp theo / chưa giao sale**.
+Backup `/api/backup` chỉ gồm `docs`; **thiếu password hash, file đính kèm, hộp thư mã hóa, chăm sóc nhân sự và metadata riêng**. Chưa phải phương án disaster recovery. Không đổi `AUTH_SECRET` Production tùy tiện vì dùng cho cả session và mã hóa hộp thư. Không ghi Production Redis, gửi email thật, gọi AI thật hoặc deploy/link Vercel trong đợt tiếp quản này.
 
-Đổi N tại **Cài đặt → Cài đặt cảnh báo**.
+## Tài liệu và định hướng
 
-
-## File báo giá đính kèm
-
-File báo giá được lưu cùng cơ sở dữ liệu Redis (khóa `files`), tối đa 3 MB mỗi file, mọi định dạng (PDF, Excel, Word, ảnh…). Chỉ người đã đăng nhập mới mở được file; nhân viên ISV/INSTI chỉ mở được file của công ty mình. Lưu ý: phần Sao lưu dữ liệu chưa bao gồm file đính kèm.
-
-
-## Email cảnh báo định kỳ
-
-1. **Hộp thư gửi:** trong ứng dụng vào **Cài đặt → Cài đặt cảnh báo & website → Hộp thư gửi đi dùng chung**: nhập email và **mật khẩu ứng dụng** (Gmail / Google Workspace: tạo tại https://myaccount.google.com/apppasswords, cần bật xác minh 2 bước) → **Lưu & kiểm tra kết nối**. Mật khẩu được mã hóa trên máy chủ.
-   - Mỗi tài khoản có thể cài **hộp thư riêng** trong **Đổi mật khẩu & email**: khi người đó bấm gửi, email gửi từ hộp thư của họ.
-   - (Tùy chọn) vẫn có thể đặt biến môi trường `SMTP_USER` / `SMTP_PASS` trên Vercel làm hộp thư dự phòng.
-2. Chọn ngày, giờ, nội dung, người nhận → **Lưu lịch gửi**; bấm **Gửi thử cho tôi** để kiểm tra (tài khoản của bạn cần có email trong Đăng ký tài khoản).
-3. **Hẹn giờ nhiều lần/ngày:** gói Vercel miễn phí chỉ tự chạy 1 lần lúc 8:00. Tạo tài khoản miễn phí tại https://cron-job.org → *Create cronjob* → dán **địa chỉ hẹn giờ** (sao chép trong màn hình cài đặt email) → lịch *Every hour* → Save.
-
-## Trợ lý AI chăm sóc nhân sự
-
-- Nút "💬 Trợ lý" ở góc phải dưới; mỗi ngày lần đầu đăng nhập, trợ lý tự hỏi thăm sức khỏe, công việc, khó khăn và trả lời cách dùng phần mềm.
-- Cuộc trò chuyện không lưu trên máy chủ. Nhân sự bấm "Gửi BGĐ" → AI tóm tắt → nhân sự sửa/duyệt → lưu; BGĐ/Admin xem ở mục "Chăm sóc nhân sự".
-- Cần khóa API Anthropic: Vercel → Project → Settings → Environment Variables → thêm `ANTHROPIC_API_KEY` (Production), rồi chạy lại `dua-len-vercel.bat`. Chưa có khóa thì nút Trợ lý tự ẩn.
-- Tùy chọn: `AI_MODEL` (mặc định `claude-haiku-5-5`), `AI_DAILY_LIMIT` (mặc định 150 lượt/người/ngày).
+- [Kiến trúc As-Is](docs/architecture/AS-IS.md), [chức năng](docs/business/FEATURE-INVENTORY.md), [API](docs/api/API-INVENTORY.md), [dữ liệu](docs/database/DATA-OVERVIEW.md).
+- [Bảo mật](docs/security/SECURITY-AUDIT.md), [checklist bàn giao](docs/operations/SYSTEM-HANDOVER.md), [backlog](docs/operations/BACKLOG.md), [quy tắc Coding Agent](AGENTS.md).
+- [Roadmap](docs/ROADMAP.md): React/TypeScript, ASP.NET Core .NET, Modular Monolith, PostgreSQL, ERP/IoT/AI là **định hướng tương lai**, chưa triển khai.
